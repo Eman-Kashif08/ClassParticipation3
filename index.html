@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Café Aroma | Premium Coffee Experience</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<style>
+    :root {
+        --dark-brown: #2b1711;
+        --skin-beige: #F5EBDA; 
+        --accent-brown: #5d4037;
+        --white: #ffffff;
+    }
+
+    body { background: var(--skin-beige); font-family: 'Poppins', sans-serif; color: var(--dark-brown); scroll-behavior: smooth; }
+
+    /* Promo Bar */
+    .promo-bar { background: var(--dark-brown); color: var(--skin-beige); padding: 8px 0; font-size: 13px; border-bottom: 1px solid var(--accent-brown); }
+
+    /* Dark Brown Navbar */
+    .navbar { background: var(--dark-brown) !important; padding: 15px 0; border-bottom: 3px solid var(--accent-brown); }
+    .navbar-brand { color: var(--skin-beige) !important; font-weight: 800; letter-spacing: 2px; }
+    .nav-link { color: var(--skin-beige) !important; font-weight: 500; margin: 0 15px; transition: 0.3s; }
+    .nav-link:hover { color: #fff !important; transform: translateY(-2px); }
+    .btn-cart { background: var(--skin-beige); color: var(--dark-brown); border-radius: 50px; font-weight: bold; border: none; padding: 8px 20px; }
+
+    /* Hero Section */
+    .carousel-item img, .carousel-item video { height: 80vh; width: 100%; object-fit: cover; }
+    .hero-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; }
+    .hero-content { text-align: center; color: var(--skin-beige); max-width: 800px; padding: 20px; border-bottom: 4px solid var(--skin-beige); }
+    .hero-content h1 { font-size: 3.5rem; font-weight: 800; text-transform: uppercase; margin-bottom: 10px; }
+
+    /* Section Titles */
+    .section-title { text-align: center; margin: 60px 0 40px; font-weight: 800; color: var(--dark-brown); text-transform: uppercase; }
+    .section-title span { color: var(--accent-brown); border-bottom: 3px solid var(--accent-brown); }
+
+    /* Cards with Uniform Image Sizes */
+    .card { border: none; border-radius: 20px; overflow: hidden; background: var(--white); box-shadow: 0 10px 25px rgba(0,0,0,0.05); transition: 0.4s; }
+    .card:hover { transform: translateY(-10px); }
+    .card img { height: 250px; width: 100%; object-fit: cover; }
+    .btn-buy { background: var(--dark-brown); color: var(--skin-beige); width: 100%; padding: 12px; border-radius: 12px; border: none; font-weight: 600; transition: 0.3s; }
+    .btn-buy:hover { background: var(--accent-brown); }
+
+    /* Customize Section */
+    .customize-box { background: var(--dark-brown); color: var(--skin-beige); padding: 60px; border-radius: 30px; margin: 50px 0; }
+    #cupVisual { position: relative; width: 180px; height: 180px; background: url('https://cdn-icons-png.flaticon.com/512/924/924514.png') no-repeat center; background-size: contain; margin: 0 auto; }
+    #cupName { position: absolute; top: 60px; left: 50%; transform: translateX(-50%) rotate(-5deg); font-family: 'Dancing Script', cursive; font-size: 22px; color: #fff; text-shadow: 1px 1px 4px #000; }
+
+    /* Table Reservation & Map */
+    .reservation-form { background: var(--white); padding: 40px; border-radius: 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.05); }
+    .form-control { background: #fcfcfc; border: 1px solid #eee; padding: 12px; border-radius: 10px; }
+    
+    /* Payment Method Box Fix */
+    .pay-option { border: 2px solid #eee; border-radius: 15px; padding: 15px; text-align: center; cursor: pointer; transition: 0.3s; background: #fff; flex: 1; }
+    .pay-option:hover, .pay-option.active { border-color: var(--dark-brown); background: #fdfdfd; }
+    .pay-option img { height: 35px; object-fit: contain; }
+    .pay-text { display: block; font-size: 12px; margin-top: 5px; font-weight: bold; color: #555; }
+
+    iframe { border-radius: 25px; width: 100%; height: 100%; min-height: 480px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+
+    /* Tracker */
+    .tracker-wrap { display: none; margin-top: 30px; background: #fff; padding: 20px; border-radius: 15px; }
+    .step-list { display: flex; justify-content: space-between; padding: 0; list-style: none; }
+    .step-item { flex: 1; text-align: center; color: #ccc; font-weight: bold; font-size: 13px; }
+    .step-item i { display: block; font-size: 24px; margin-bottom: 5px; }
+    .step-item.active { color: var(--dark-brown); }
+
+    footer { background: var(--dark-brown); color: var(--skin-beige); padding: 50px 0; text-align: center; }
+</style>
+
+<script>
+    let cart = [];
+    function add(n, p) {
+        cart.push({ n, p });
+        renderCart();
+    }
+    function renderCart() {
+        let h = ""; let t = 0;
+        cart.forEach(c => {
+            h += `<div class="d-flex justify-content-between mb-2"><span>${c.n}</span><b>Rs ${c.p}</b></div>`;
+            t += c.p;
+        });
+        document.getElementById('cartItems').innerHTML = cart.length ? h : "Your bag is empty";
+        document.getElementById('totalVal').innerText = t;
+        document.getElementById('cartCount').innerText = cart.length;
+    }
+    function updateCup() {
+        document.getElementById('cupName').innerText = document.getElementById('nameInp').value || "AROMA";
+    }
+    function startTracking() {
+        if(!cart.length) return alert("Please add items to order.");
+        document.getElementById('trackerArea').style.display = "block";
+        let steps = document.querySelectorAll('.step-item');
+        let i = 0;
+        let interval = setInterval(() => {
+            steps[i].classList.add('active');
+            i++;
+            if(i == steps.length) { clearInterval(interval); alert("Order Ready for Pickup!"); }
+        }, 2000);
+    }
+</script>
+</head>
+
+<body>
+
+<div class="promo-bar text-center">
+    <marquee scrollamount="10">☕ MONDAY DELIGHT: 20% OFF ON ALL DESSERTS | 🧁 TRY OUR NEW LOTUS CHEESECAKE | 💳 PAY ADVANCE FOR PRIORITY RESERVATION</marquee>
+</div>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="#"><i class="fas fa-mug-hot me-2"></i>CAFÉ AROMA</a>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="#menu">Coffee</a></li>
+                <li class="nav-item"><a class="nav-link" href="#dessert">Desserts</a></li>
+                <li class="nav-item"><a class="nav-link" href="#customize">Customize</a></li>
+                <li class="nav-item"><a class="nav-link" href="#reserve">Reservation</a></li>
+            </ul>
+        </div>
+        <a href="#cartSec" class="btn btn-cart shadow-sm">
+            <i class="fas fa-shopping-bag me-1"></i> (<span id="cartCount">0</span>)
+        </a>
+    </div>
+</nav>
+
+<div id="heroSlider" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <video autoplay muted loop playsinline><source src="video/coffee1.mp4" type="video/mp4"></video>
+            <div class="hero-overlay">
+                <div class="hero-content">
+                    <h1>Where Every Bean <span>Tells a Story</span></h1>
+                    <p class="lead">Experience the finest craft coffee in Pakistan.</p>
+                </div>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1350&q=80">
+            <div class="hero-overlay">
+                <div class="hero-content">
+                    <h1>Hand-Picked <span>Quality</span></h1>
+                    <p class="lead">Freshly roasted, perfectly served.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <h2 class="section-title" id="menu"> <span>Coffee</span></h2>
+    <div class="row g-4">
+        <script>
+            function item(n, p, img) {
+                document.write(`
+                <div class="col-md-3">
+                    <div class="card h-100">
+                        <img src="${img}" class="card-img-top">
+                        <div class="card-body text-center">
+                            <h6 class="fw-bold">${n}</h6>
+                            <p class="text-muted small">Rs ${p}</p>
+                            <button class="btn btn-buy" onclick="add('${n}',${p})">Add to Order</button>
+                        </div>
+                    </div>
+                </div>`);
+            }
+             item("Espresso", 450, "images/espresso.jpg");
+                item("Latte", 600, "images/latte.jpg");
+                item("Mocha", 700, "images/mocha.jpg");
+                item("Americano", 500, "images/americanophoto.jpg");
+                item("Cappuccino", 650, "images/cappcuino.jpg");
+                item("Cold Coffee", 550, "images/whitebrew.jpg");
+                item("Iced Latte", 600, "images/vinila.jpg");
+                item("Hot Chocolate", 600, "images/hotchocolate.jpg");
+                item("Iced Americano", 600, "images/icedamericano.jpg");
+                item("Matcha", 600, "images/matcha.jpg");
+                item("Turkish Coffee", 600, "images/turkishcffee.jpg");
+                item("Peach tea", 600, "images/peachtea.jpg");
+        </script>
+    </div>
+
+    <h2 class="section-title" id="dessert">Sweet <span>Pleasures</span></h2>
+    <div class="row g-4">
+        <script>
+             item("Cake", 800, "images/cakephoto.jpg");
+                item("Lotus Cheesecake", 900, "images/cheesecake.jpg");
+                item("Brownie", 500, "images/brownie.jpg");
+                item("Donut", 300, "images/donut.jpg");
+                 item("Cupcake", 300, "images/cupcake.jpg");
+                  item("Cookie", 300, "images/cookie.jpg");
+                  item("Ice shake", 300, "images/iceshake.jpg");
+                  item("Sundae", 300, "images/sundaes.jpg");
+        </script>
+    </div>
+</div>
+
+<section id="customize" class="container">
+    <div class="customize-box">
+        <div class="row align-items-center">
+            <div class="col-md-4 text-center">
+                <div id="cupVisual"><span id="cupName">AROMA</span></div>
+            </div>
+            <div class="col-md-8">
+                <h2 class="fw-bold mb-3">Your Name on the Cup</h2>
+                <p class="opacity-75 mb-4">Add a personal touch to your brew. Type your name below.</p>
+                <div class="input-group mb-3 shadow-lg rounded">
+                    <input type="text" id="nameInp" class="form-control p-3" placeholder="Write your name here..." onkeyup="updateCup()">
+                    <button class="btn btn-light px-4 fw-bold" onclick="add('Customized Brew', 850)">Add Custom Brew</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="live-brewing" class="container py-5">
+    <div class="row align-items-center bg-white p-4 rounded-4 shadow-sm" style="border: 1px solid #eee;">
+        <div class="col-lg-7">
+            <div class="position-relative overflow-hidden rounded-4 shadow" style="height: 450px;">
+                <video autoplay muted loop playsinline style="width: 100%; height: 100%; object-fit: cover;">
+                    <source src="video/coffee.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                <div class="position-absolute bottom-0 start-0 w-100 p-4" style="background: linear-gradient(transparent, rgba(0,0,0,0.8));">
+                    <span class="badge bg-danger mb-2"><i class="fas fa-circle me-1"></i> LIVE BREWING</span>
+                    <h3 class="text-white fw-bold">Freshly Brewed Right Before Your Eyes</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5 ps-lg-5 mt-4 mt-lg-0">
+            <h2 class="fw-bold mb-3">Our <span style="color: var(--accent-brown);">Process</span></h2>
+            <p class="text-muted lead">We believe in transparency. Watch how we roast and brew our signature beans live to ensure every cup is as fresh as it gets.</p>
+            
+            <hr class="my-4">
+            
+            <h5 class="fw-bold mb-3 text-uppercase small" style="letter-spacing: 1px;"><i class="fas fa-glass-whiskey me-2"></i>Select Disposable Glass Style</h5>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <input type="radio" class="btn-check" name="glassOptions" id="glassPaper" checked>
+                <label class="btn btn-outline-dark rounded-pill px-4" for="glassPaper">Classic Paper</label>
+
+                <input type="radio" class="btn-check" name="glassOptions" id="glassEco">
+                <label class="btn btn-outline-dark rounded-pill px-4" for="glassEco">Eco-Friendly Jute</label>
+
+                <input type="radio" class="btn-check" name="glassOptions" id="glassClear">
+                <label class="btn btn-outline-dark rounded-pill px-4" for="glassClear">Premium Clear</label>
+            </div>
+            <p class="small text-muted">You can select a disposable glass of your choice for your order.</p>
+        </div>
+    </div>
+</section>
+<section id="reserve" class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="reservation-form">
+                <h3 class="fw-bold mb-4">Table Reservation</h3>
+                <div class="mb-3"><input class="form-control p-3" placeholder="Full Name"></div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6"><input class="form-control p-3" placeholder="Phone Number"></div>
+                    <div class="col-md-6">
+                        <select class="form-select p-3">
+                            <option>2 Persons</option><option>4 Persons</option><option>6+ Persons</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-4"><input id="dtp" class="form-control p-3" placeholder="Select Date & Time"></div>
+                
+                <h6 class="fw-bold small mb-3">Pay Advance to Confirm (Rs 500)</h6>
+                <div class="d-flex gap-3 mb-4">
+                    <div class="pay-option">
+                        <img src="images/easypaisa.jpg" alt="Easypaisa">
+                        <span class="pay-text">Easypaisa</span>
+                    </div>
+                </div>
+                <button class="btn btn-buy py-3 fs-5" onclick="alert('Table Reserved successfully!')">BOOK MY TABLE</button>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d108844.204558066!2d74.2253011310156!3d31.520369599298357!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3919045a28172627%3A0x2ff25b59a68e82a3!2sLahore%2C%20Punjab%2C%20Pakistan!5e0!3m2!1sen!2s!4v1714567890123!5m2!1sen!2s" allowfullscreen="" loading="lazy"></iframe>
+        </div>
+    </div>
+</section>
+
+<section id="cartSec" class="container py-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="reservation-form text-center shadow-lg">
+                <h4 class="fw-bold mb-4">Your Order Bag</h4>
+                <div id="cartItems" class="text-muted mb-4 small">Bag is empty</div>
+                <hr>
+                <div class="d-flex justify-content-between fw-bold fs-4 mb-4">
+                    <span>Total Bill:</span>
+                    <span>Rs <span id="totalVal">0</span></span>
+                </div>
+                <button class="btn btn-buy py-3" onclick="startTracking()">PLACE ORDER</button>
+
+                <div id="trackerArea" class="tracker-wrap">
+                    <ul class="step-list">
+                        <li class="step-item"><i class="fas fa-receipt"></i>Confirmed</li>
+                        <li class="step-item"><i class="fas fa-fire"></i>Brewing</li>
+                        <li class="step-item"><i class="fas fa-check-circle"></i>Ready</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <h3>CAFÉ AROMA</h3>
+        <p class="opacity-75 italic">Pakistan's Premium Coffee Roasters.</p>
+        <div class="fs-3 my-4">
+            <i class="fab fa-instagram mx-3"></i>
+            <i class="fab fa-facebook mx-3"></i>
+            <i class="fab fa-whatsapp mx-3"></i>
+        </div>
+        <p class="small opacity-50">© 2026 Café Aroma. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    flatpickr("#dtp", { enableTime: true, dateFormat: "Y-m-d H:i", minDate: "today" });
+</script>
+</body>
+</html>
